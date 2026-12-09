@@ -1,0 +1,11 @@
+<Application x:Class="ScreenReminder.Windows.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <SolidColorBrush x:Key="AccentBrush" Color="#4D8DFF" />
+        <SolidColorBrush x:Key="TextBrush" Color="#F5F7FA" />
+        <SolidColorBrush x:Key="MutedTextBrush" Color="#B8C0CC" />
+        <SolidColorBrush x:Key="PanelBrush" Color="#F214171D" />
+    </Application.Resources>
+</Application>

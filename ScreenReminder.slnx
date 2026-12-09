@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ScreenReminder.Core/ScreenReminder.Core.csproj" />
+    <Project Path="src/ScreenReminder.Windows/ScreenReminder.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ScreenReminder.Core.Tests/ScreenReminder.Core.Tests.csproj" />
+  </Folder>
+</Solution>

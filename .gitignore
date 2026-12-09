@@ -1,0 +1,22 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+artifacts/
+
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+*.userprefs
+
+# Test output
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+# OS / misc
+Thumbs.db
+Desktop.ini
+*.log

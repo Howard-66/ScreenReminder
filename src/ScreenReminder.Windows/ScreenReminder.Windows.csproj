@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>ScreenReminder.Windows</RootNamespace>
+    <AssemblyName>ScreenReminder</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <StartupObject>ScreenReminder.Windows.Program</StartupObject>
+    <Version>1.0.0</Version>
+    <Description>屏幕使用与强制休息提醒</Description>
+    <ApplicationIcon>Assets\ScreenReminder.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\ScreenReminder.ico" />
+    <ProjectReference Include="..\ScreenReminder.Core\ScreenReminder.Core.csproj" />
+  </ItemGroup>
+</Project>
