@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
+using ScreenReminder.Windows.Localization;
 using ScreenReminder.Windows.Platform;
 
 namespace ScreenReminder.Windows.UI;
@@ -27,6 +28,7 @@ public partial class FloatingWindow : Window
     public event EventHandler? ResetWorkRequested;
     public event EventHandler? RestNowRequested;
     public event EventHandler? SettingsRequested;
+    public event EventHandler? AboutRequested;
     public event EventHandler? ExitRequested;
     public event EventHandler? CustomDelayRequested;
     public event EventHandler? PositionChanged;
@@ -36,7 +38,7 @@ public partial class FloatingWindow : Window
     {
         CountdownText.Text = countdown;
         StatusText.Text = status;
-        StartPauseMenuItem.Header = isRunning ? "暂停" : "开始";
+        StartPauseMenuItem.Header = UiStrings.Get(isRunning ? "Menu.Pause" : "Menu.Start");
     }
 
     public void SetControlsEnabled(bool enabled)
@@ -88,6 +90,7 @@ public partial class FloatingWindow : Window
     private void ResetWork_Click(object sender, RoutedEventArgs e) => ResetWorkRequested?.Invoke(this, EventArgs.Empty);
     private void RestNow_Click(object sender, RoutedEventArgs e) => RestNowRequested?.Invoke(this, EventArgs.Empty);
     private void Settings_Click(object sender, RoutedEventArgs e) => SettingsRequested?.Invoke(this, EventArgs.Empty);
+    private void About_Click(object sender, RoutedEventArgs e) => AboutRequested?.Invoke(this, EventArgs.Empty);
     private void Exit_Click(object sender, RoutedEventArgs e) => ExitRequested?.Invoke(this, EventArgs.Empty);
     private void CustomDelay_Click(object sender, RoutedEventArgs e) => CustomDelayRequested?.Invoke(this, EventArgs.Empty);
 

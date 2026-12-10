@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
+using ScreenReminder.Core;
+using ScreenReminder.Windows.Localization;
 
 namespace ScreenReminder.Windows.UI;
 
@@ -12,7 +14,8 @@ public sealed record SettingsData(
     int DailyEarlyUnlockLimit,
     bool EnhancedLock,
     bool LaunchAtWindowsStartup,
-    double FloatingWindowOpacity);
+    double FloatingWindowOpacity,
+    UiLanguage Language);
 
 public sealed class SettingsSavedEventArgs : EventArgs
 {
@@ -35,6 +38,7 @@ public partial class SettingsWindow : Window
         DynamicTimingCheckBox.IsEnabled = data.AutoStartWorkAfterRest;
         AutoStartCheckBox.IsChecked = data.LaunchAtWindowsStartup;
         LockModeComboBox.SelectedIndex = data.EnhancedLock ? 1 : 0;
+        LanguageComboBox.SelectedIndex = data.Language == UiLanguage.English ? 1 : 0;
         OpacitySlider.Value = Math.Clamp(data.FloatingWindowOpacity, 0.2, 1);
         UpdateOpacityText();
     }
@@ -59,17 +63,21 @@ public partial class SettingsWindow : Window
         }
     }
 
+    private void Cancel_Click(object sender, RoutedEventArgs e) => Close();
+
     private void Save_Click(object sender, RoutedEventArgs e)
     {
         if (!TryReadMinutes(WorkDurationTextBox.Text, out int workMinutes) ||
             !TryReadMinutes(RestDurationTextBox.Text, out int restMinutes))
         {
-            MessageBox.Show(this, $"工作时长和休息时长应为 1 到 {MaximumMinutes} 分钟之间的整数。", "设置无效", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, UiStrings.Format("Settings.InvalidDurations", MaximumMinutes),
+                UiStrings.Get("Settings.InvalidTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         if (!int.TryParse(UnlockLimitTextBox.Text, out int unlocks) || unlocks is < 0 or > 99)
         {
-            MessageBox.Show(this, "每日提前解锁次数应为 0 到 99 之间的整数。", "设置无效", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, UiStrings.Get("Settings.InvalidUnlocks"),
+                UiStrings.Get("Settings.InvalidTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -81,7 +89,8 @@ public partial class SettingsWindow : Window
             unlocks,
             LockModeComboBox.SelectedIndex == 1,
             AutoStartCheckBox.IsChecked == true,
-            OpacitySlider.Value);
+            OpacitySlider.Value,
+            LanguageComboBox.SelectedIndex == 1 ? UiLanguage.English : UiLanguage.SimplifiedChinese);
         SaveRequested?.Invoke(this, new SettingsSavedEventArgs(data));
     }
 

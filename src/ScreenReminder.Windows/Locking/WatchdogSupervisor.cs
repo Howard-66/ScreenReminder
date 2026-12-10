@@ -116,7 +116,7 @@ public sealed class WatchdogSupervisor : IDisposable
 
     private static void LaunchWatchdog(string sessionId, string pipeName)
     {
-        string executable = Environment.ProcessPath ?? throw new InvalidOperationException("无法确定程序路径。");
+        string executable = Environment.ProcessPath ?? throw new InvalidOperationException("The program path could not be determined.");
         using var process = Process.Start(new ProcessStartInfo
         {
             FileName = executable,

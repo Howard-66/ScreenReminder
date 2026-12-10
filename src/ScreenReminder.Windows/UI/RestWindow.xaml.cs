@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using ScreenReminder.Windows.Localization;
 using ScreenReminder.Windows.Platform;
 
 namespace ScreenReminder.Windows.UI;
@@ -31,8 +32,8 @@ public partial class RestWindow : Window
     {
         CountdownText.Text = countdown;
         UnlockButton.Content = isRestComplete
-            ? "进入工作模式"
-            : $"提前解锁（今日剩余 {remainingUnlocks} 次）";
+            ? UiStrings.Get("Rest.EnterWork")
+            : UiStrings.Format("Rest.EarlyUnlock", remainingUnlocks);
         UnlockButton.IsEnabled = isRestComplete || remainingUnlocks > 0;
     }
 

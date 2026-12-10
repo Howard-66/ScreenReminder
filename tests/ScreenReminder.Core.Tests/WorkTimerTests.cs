@@ -166,6 +166,7 @@ public sealed class WorkTimerTests
         Assert.Equal(TimeSpan.FromMinutes(3), settings.RestDuration);
         Assert.False(settings.AutoStartWorkAfterRest);
         Assert.Equal(0.78, settings.FloatingWindowOpacity);
+        Assert.Equal(UiLanguage.SimplifiedChinese, settings.UiLanguage);
         Assert.Equal(TimeSpan.FromMinutes(25), engine.WorkRemaining);
 
         engine.StartRestNow();
@@ -195,5 +196,7 @@ public sealed class WorkTimerTests
             new ReminderSettings { DailyEarlyUnlockLimit = -1 }.Validate());
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             new ReminderSettings { RestLockMode = (RestLockMode)999 }.Validate());
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new ReminderSettings { UiLanguage = (UiLanguage)999 }.Validate());
     }
 }

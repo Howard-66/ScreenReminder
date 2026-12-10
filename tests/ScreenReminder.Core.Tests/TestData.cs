@@ -8,14 +8,16 @@ internal static class TestData
         bool dynamicTiming = false,
         bool autoStartWorkAfterRest = false,
         int dailyUnlockLimit = 3,
-        RestLockMode lockMode = RestLockMode.Standard) => new()
+        RestLockMode lockMode = RestLockMode.Standard,
+        UiLanguage language = UiLanguage.SimplifiedChinese) => new()
     {
         WorkDurationTicks = workTicks ?? TimeSpan.FromMinutes(10).Ticks,
         RestDurationTicks = restTicks ?? TimeSpan.FromMinutes(5).Ticks,
         DynamicTimingEnabled = dynamicTiming,
         AutoStartWorkAfterRest = autoStartWorkAfterRest,
         DailyEarlyUnlockLimit = dailyUnlockLimit,
-        RestLockMode = lockMode
+        RestLockMode = lockMode,
+        UiLanguage = language
     };
 
     public static ActivitySnapshot Active(TimeSpan? timeSinceLastInput = null) =>

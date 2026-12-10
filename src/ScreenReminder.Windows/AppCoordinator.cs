@@ -3,6 +3,7 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using ScreenReminder.Core;
 using ScreenReminder.Windows.Locking;
+using ScreenReminder.Windows.Localization;
 using ScreenReminder.Windows.Persistence;
 using ScreenReminder.Windows.Platform;
 using ScreenReminder.Windows.Timing;
@@ -34,6 +35,13 @@ public sealed class AppCoordinator : IDisposable
     public AppCoordinator()
     {
         _settings = _settingsStore.Load();
+        if (!_settingsStore.Exists())
+        {
+            _settings = _settings with { UiLanguage = LanguageSelectionWindow.Show() };
+            _settingsStore.Save(_settings);
+        }
+        UiStrings.Apply(_settings.UiLanguage);
+        _tray.ApplyLanguage();
         _floating.Opacity = _settings.FloatingWindowOpacity;
         var state = _stateStore.Load();
         _floatingDevice = state.OverlayMonitorDeviceName;
@@ -48,6 +56,7 @@ public sealed class AppCoordinator : IDisposable
         _floating.ResetWorkRequested += (_, _) => Execute(() => _engine.ResetWork());
         _floating.RestNowRequested += (_, _) => Execute(() => _engine.StartRestNow());
         _floating.SettingsRequested += (_, _) => ShowSettings();
+        _floating.AboutRequested += (_, _) => AboutWindow.Show(_floating);
         _floating.ExitRequested += (_, _) => ExitApplication();
         _floating.CustomDelayRequested += (_, _) => PromptCustomDelay(_floating);
         _floating.DelayRequested += (_, e) => Execute(() => _engine.Delay(e.Delay));
@@ -57,6 +66,7 @@ public sealed class AppCoordinator : IDisposable
         _tray.ResetWorkRequested += (_, _) => Execute(() => _engine.ResetWork());
         _tray.RestNowRequested += (_, _) => Execute(() => _engine.StartRestNow());
         _tray.SettingsRequested += (_, _) => ShowSettings();
+        _tray.AboutRequested += (_, _) => AboutWindow.Show(null);
         _tray.ExitRequested += (_, _) => ExitApplication();
         _tray.CustomDelayRequested += (_, _) => PromptCustomDelay(null);
         _tray.DelayRequested += (_, e) => Execute(() => _engine.Delay(e.Delay));
@@ -135,7 +145,7 @@ public sealed class AppCoordinator : IDisposable
         }
         catch (Exception ex)
         {
-            MessageBox.Show("操作未能完成：" + ex.Message, "屏幕提醒", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(UiStrings.Format("Message.OperationFailed", ex.Message), UiStrings.Get("App.Name"), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
@@ -159,12 +169,12 @@ public sealed class AppCoordinator : IDisposable
 
     private void EnterRestLock()
     {
-        var sessionId = _engine.RestSessionId ?? throw new InvalidOperationException("休息会话标识缺失。");
+        var sessionId = _engine.RestSessionId ?? throw new InvalidOperationException(UiStrings.Get("Message.MissingRestSession"));
         _settingsWindow?.Close();
         _floating.Hide();
         _lock.Update(FormatTime(_engine.RestRemaining), RemainingUnlocks(), _engine.IsRestComplete);
         _lock.Enter(_engine.ActiveRestLockMode, sessionId.ToString());
-        _tray.UpdateDisplay("休息中", false, true);
+        _tray.UpdateDisplay(UiStrings.Get("Status.Resting"), false, true);
     }
 
     private void ExitRestLock()
@@ -173,7 +183,7 @@ public sealed class AppCoordinator : IDisposable
         _lock.Exit();
         if (!_floating.IsVisible) _floating.Show();
         RestoreFloatingPosition();
-        _tray.UpdateDisplay("工作计时", _engine.Phase == ReminderPhase.WorkRunning, false);
+        _tray.UpdateDisplay(UiStrings.Get("Status.Working"), _engine.Phase == ReminderPhase.WorkRunning, false);
     }
 
     private void HandleRestExitRequest()
@@ -185,7 +195,8 @@ public sealed class AppCoordinator : IDisposable
         {
             int remaining = RemainingUnlocks();
             if (remaining <= 0) return;
-            var answer = MessageBox.Show(owner, $"提前结束本次休息将消耗 1 次机会，今日剩余 {remaining} 次。\n\n确定提前解锁吗？", "确认提前解锁", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
+            var answer = MessageBox.Show(owner, UiStrings.Format("Message.ConfirmEarlyUnlock", remaining),
+                UiStrings.Get("Message.ConfirmEarlyUnlockTitle"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
             if (answer != MessageBoxResult.Yes) return;
         }
 
@@ -199,7 +210,8 @@ public sealed class AppCoordinator : IDisposable
         catch (Exception ex)
         {
             _engine = new ReminderEngine(_settings, _clock, before);
-            MessageBox.Show(owner, "状态保存失败，仍保持休息：" + ex.Message, "无法离开休息模式", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(owner, UiStrings.Format("Message.SaveFailedKeepRest", ex.Message),
+                UiStrings.Get("Message.CannotLeaveRestTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -210,7 +222,8 @@ public sealed class AppCoordinator : IDisposable
         }
         catch (Exception ex)
         {
-            MessageBox.Show(owner, "状态已保存，但界面恢复失败：" + ex.Message, "屏幕提醒", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(owner, UiStrings.Format("Message.SavedButInterfaceFailed", ex.Message),
+                UiStrings.Get("App.Name"), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
@@ -221,14 +234,14 @@ public sealed class AppCoordinator : IDisposable
         if (_engine.Phase == ReminderPhase.Resting)
         {
             _lock.Update(FormatTime(_engine.RestRemaining), RemainingUnlocks(), _engine.IsRestComplete);
-            _tray.UpdateDisplay("休息中 " + FormatTime(_engine.RestRemaining), false, true);
+            _tray.UpdateDisplay(UiStrings.Get("Status.Resting") + " " + FormatTime(_engine.RestRemaining), false, true);
             return;
         }
 
-        string status = _engine.Phase == ReminderPhase.WorkPaused ? "已暂停"
-            : _engine.ActivityDetectionFailed ? "活动检测不可用"
-            : _engine.IsWaitingForActivity ? "等待键鼠活动"
-            : "计时中";
+        string status = _engine.Phase == ReminderPhase.WorkPaused ? UiStrings.Get("Status.Paused")
+            : _engine.ActivityDetectionFailed ? UiStrings.Get("Status.ActivityUnavailable")
+            : _engine.IsWaitingForActivity ? UiStrings.Get("Status.WaitingForActivity")
+            : UiStrings.Get("Status.Running");
         _floating.UpdateDisplay(FormatTime(_engine.WorkRemaining), status, _engine.Phase == ReminderPhase.WorkRunning);
         _floating.ReassertTopmost();
         _tray.UpdateDisplay(status + " " + FormatTime(_engine.WorkRemaining), _engine.Phase == ReminderPhase.WorkRunning, false);
@@ -244,7 +257,8 @@ public sealed class AppCoordinator : IDisposable
         }
         var data = new SettingsData(TimeSpan.FromTicks(_settings.WorkDurationTicks), TimeSpan.FromTicks(_settings.RestDurationTicks),
             _settings.DynamicTimingEnabled, _settings.AutoStartWorkAfterRest, _settings.DailyEarlyUnlockLimit,
-            _settings.RestLockMode == RestLockMode.Enhanced, _settings.LaunchAtStartup, _settings.FloatingWindowOpacity);
+            _settings.RestLockMode == RestLockMode.Enhanced, _settings.LaunchAtStartup, _settings.FloatingWindowOpacity,
+            _settings.UiLanguage);
         _settingsWindow = new SettingsWindow(data);
         _settingsWindow.SaveRequested += SettingsWindow_SaveRequested;
         _settingsWindow.Closed += (_, _) => _settingsWindow = null;
@@ -265,11 +279,18 @@ public sealed class AppCoordinator : IDisposable
                 FloatingWindowOpacity = e.Data.FloatingWindowOpacity,
                 DailyEarlyUnlockLimit = e.Data.DailyEarlyUnlockLimit,
                 RestLockMode = e.Data.EnhancedLock ? RestLockMode.Enhanced : RestLockMode.Standard,
+                UiLanguage = e.Data.Language,
                 LaunchAtStartup = e.Data.LaunchAtWindowsStartup
             };
             _settingsStore.Save(updated);
             _engine.UpdateSettings(updated);
+            bool languageChanged = updated.UiLanguage != _settings.UiLanguage;
             _settings = updated;
+            if (languageChanged)
+            {
+                UiStrings.Apply(updated.UiLanguage);
+                _tray.ApplyLanguage();
+            }
             _floating.Opacity = updated.FloatingWindowOpacity;
             SaveState();
             _settingsWindow?.Close();
@@ -277,7 +298,8 @@ public sealed class AppCoordinator : IDisposable
         }
         catch (Exception ex)
         {
-            MessageBox.Show(_settingsWindow, "设置保存失败：" + ex.Message, "屏幕提醒", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(_settingsWindow, UiStrings.Format("Message.SettingsSaveFailed", ex.Message),
+                UiStrings.Get("App.Name"), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 

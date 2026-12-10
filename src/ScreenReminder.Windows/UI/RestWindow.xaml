@@ -13,19 +13,19 @@
         <Border Width="520" Padding="48" VerticalAlignment="Center" HorizontalAlignment="Center"
                 CornerRadius="24" Background="#E61A222E" BorderBrush="#38FFFFFF" BorderThickness="1">
             <StackPanel>
-                <TextBlock Text="休息模式" Foreground="White" FontSize="38" FontWeight="SemiBold"
+                <TextBlock Text="{DynamicResource Rest.Title}" Foreground="White" FontSize="38" FontWeight="SemiBold"
                            HorizontalAlignment="Center" />
                 <TextBlock x:Name="CountdownText" Text="03:00" Foreground="#A9C7FF" FontSize="72"
                            FontWeight="Light" HorizontalAlignment="Center" Margin="0,22,0,12"
                            FontFamily="Segoe UI Variable Display, Segoe UI" />
-                <TextBlock Text="放松眼睛，起身活动一下" Foreground="#D4DAE3" FontSize="17"
+                <TextBlock Text="{DynamicResource Rest.Subtitle}" Foreground="#D4DAE3" FontSize="17"
                            HorizontalAlignment="Center" />
-                <TextBlock Text="休息结束后即可进入工作模式" Foreground="#929EAE" FontSize="13"
+                <TextBlock Text="{DynamicResource Rest.Hint}" Foreground="#929EAE" FontSize="13"
                            HorizontalAlignment="Center" Margin="0,8,0,28" />
-                <Button x:Name="UnlockButton" Content="提前解锁（今日剩余 3 次）" Click="Unlock_Click"
+                <Button x:Name="UnlockButton" Click="Unlock_Click"
                         Padding="18,11" Background="#263648" Foreground="White" BorderBrush="#557A9FC4"
                         Cursor="Hand" HorizontalAlignment="Center" />
-                <TextBlock Text="应用层休息约束无法阻止 Windows 安全桌面、注销或关机"
+                <TextBlock Text="{DynamicResource Rest.Limitation}"
                            Foreground="#788493" FontSize="11" HorizontalAlignment="Center"
                            TextWrapping="Wrap" Margin="0,20,0,0" />
             </StackPanel>

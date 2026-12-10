@@ -15,6 +15,12 @@ public enum RestLockMode
     Enhanced
 }
 
+public enum UiLanguage
+{
+    SimplifiedChinese,
+    English
+}
+
 public sealed record ReminderSettings
 {
     public long WorkDurationTicks { get; init; } = TimeSpan.FromMinutes(25).Ticks;
@@ -30,6 +36,8 @@ public sealed record ReminderSettings
     public int DailyEarlyUnlockLimit { get; init; } = 3;
 
     public RestLockMode RestLockMode { get; init; } = RestLockMode.Standard;
+
+    public UiLanguage UiLanguage { get; init; } = UiLanguage.SimplifiedChinese;
 
     public bool LaunchAtStartup { get; init; }
 
@@ -75,6 +83,13 @@ public sealed record ReminderSettings
                 nameof(RestLockMode),
                 "The rest lock mode is invalid.");
         }
+
+        if (!Enum.IsDefined(UiLanguage))
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(UiLanguage),
+                "The interface language is invalid.");
+        }
     }
 
     public ReminderSettings DeepCopy() => new()
@@ -86,6 +101,7 @@ public sealed record ReminderSettings
         FloatingWindowOpacity = FloatingWindowOpacity,
         DailyEarlyUnlockLimit = DailyEarlyUnlockLimit,
         RestLockMode = RestLockMode,
+        UiLanguage = UiLanguage,
         LaunchAtStartup = LaunchAtStartup
     };
 }

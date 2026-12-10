@@ -12,7 +12,7 @@ public static class StartupRegistration
         using var key = Registry.CurrentUser.CreateSubKey(RunKeyPath, true);
         if (enabled)
         {
-            string path = Environment.ProcessPath ?? throw new InvalidOperationException("无法确定程序路径。");
+            string path = Environment.ProcessPath ?? throw new InvalidOperationException("The program path could not be determined.");
             key.SetValue(ValueName, $"\"{path}\" --minimized", RegistryValueKind.String);
         }
         else

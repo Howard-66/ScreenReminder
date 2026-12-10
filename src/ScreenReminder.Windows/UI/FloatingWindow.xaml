@@ -8,24 +8,25 @@
         SourceInitialized="Window_SourceInitialized" Closing="Window_Closing">
     <Window.ContextMenu>
         <ContextMenu>
-            <MenuItem x:Name="StartPauseMenuItem" Header="暂停" Click="StartPause_Click" />
-            <MenuItem Header="重置工作时间" Click="ResetWork_Click" />
-            <MenuItem Header="立即休息" Click="RestNow_Click" />
-            <MenuItem Header="延迟下一次休息">
-                <MenuItem Header="15 分钟" Tag="15" Click="Delay_Click" />
-                <MenuItem Header="30 分钟" Tag="30" Click="Delay_Click" />
-                <MenuItem Header="1 小时" Tag="60" Click="Delay_Click" />
-                <MenuItem Header="2 小时" Tag="120" Click="Delay_Click" />
-                <MenuItem Header="4 小时" Tag="240" Click="Delay_Click" />
-                <MenuItem Header="自定义..." Click="CustomDelay_Click" />
+            <MenuItem x:Name="StartPauseMenuItem" Header="{DynamicResource Menu.Pause}" Click="StartPause_Click" />
+            <MenuItem Header="{DynamicResource Menu.ResetWork}" Click="ResetWork_Click" />
+            <MenuItem Header="{DynamicResource Menu.RestNow}" Click="RestNow_Click" />
+            <MenuItem Header="{DynamicResource Menu.DelayNextRest}">
+                <MenuItem Header="{DynamicResource Menu.Delay15}" Tag="15" Click="Delay_Click" />
+                <MenuItem Header="{DynamicResource Menu.Delay30}" Tag="30" Click="Delay_Click" />
+                <MenuItem Header="{DynamicResource Menu.Delay1Hour}" Tag="60" Click="Delay_Click" />
+                <MenuItem Header="{DynamicResource Menu.Delay2Hours}" Tag="120" Click="Delay_Click" />
+                <MenuItem Header="{DynamicResource Menu.Delay4Hours}" Tag="240" Click="Delay_Click" />
+                <MenuItem Header="{DynamicResource Menu.CustomDelay}" Click="CustomDelay_Click" />
             </MenuItem>
             <Separator />
-            <MenuItem Header="设置" Click="Settings_Click" />
-            <MenuItem Header="退出" Click="Exit_Click" />
+            <MenuItem Header="{DynamicResource Menu.Settings}" Click="Settings_Click" />
+            <MenuItem Header="{DynamicResource Menu.About}" Click="About_Click" />
+            <MenuItem Header="{DynamicResource Menu.Exit}" Click="Exit_Click" />
         </ContextMenu>
     </Window.ContextMenu>
     <Border CornerRadius="10" Background="#E6161C25" BorderBrush="#45FFFFFF" BorderThickness="1"
-            Padding="8,5" ToolTip="拖动移动，右键打开菜单"
+            Padding="8,5" ToolTip="{DynamicResource Floating.Tooltip}"
             PreviewMouseLeftButtonDown="Border_MouseLeftButtonDown"
             PreviewMouseLeftButtonUp="Border_MouseLeftButtonUp">
         <Grid>
@@ -34,8 +35,8 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <Grid>
-                <TextBlock Text="工作模式" Foreground="#F5F7FA" FontSize="10" FontWeight="SemiBold" />
-                <TextBlock x:Name="StatusText" Text="计时中" Foreground="#AFC7EF" FontSize="9"
+                <TextBlock Text="{DynamicResource Floating.WorkMode}" Foreground="#F5F7FA" FontSize="10" FontWeight="SemiBold" />
+                <TextBlock x:Name="StatusText" Text="{DynamicResource Status.Running}" Foreground="#AFC7EF" FontSize="9"
                            HorizontalAlignment="Right" VerticalAlignment="Center" />
             </Grid>
             <TextBlock x:Name="CountdownText" Grid.Row="1" Text="25:00" Foreground="White"

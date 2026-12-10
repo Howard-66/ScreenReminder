@@ -15,7 +15,7 @@ public sealed class KeyboardBlocker : IDisposable
         _callback = HookCallback;
         _hook = SetWindowsHookEx(WH_KEYBOARD_LL, _callback, GetModuleHandle(null), 0);
         if (_hook == IntPtr.Zero)
-            throw new InvalidOperationException($"无法安装休息快捷键屏蔽钩子，错误码 {Marshal.GetLastWin32Error()}。");
+            throw new InvalidOperationException($"Failed to install the rest keyboard hook, error code {Marshal.GetLastWin32Error()}.");
     }
 
     public void Dispose()

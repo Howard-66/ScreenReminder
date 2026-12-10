@@ -83,6 +83,17 @@ public sealed class SettingsAndUnlockPolicyTests
     }
 
     [Fact]
+    public void UpdateSettings_AppliesInterfaceLanguage()
+    {
+        var clock = new FakeClock();
+        var engine = new ReminderEngine(TestData.Settings(), clock);
+
+        engine.UpdateSettings(TestData.Settings(language: UiLanguage.English));
+
+        Assert.Equal(UiLanguage.English, engine.Settings.UiLanguage);
+    }
+
+    [Fact]
     public void LocalDateChange_ResetsUsedUnlocks()
     {
         var localStart = new DateTimeOffset(2026, 1, 1, 23, 59, 0, TimeSpan.Zero);

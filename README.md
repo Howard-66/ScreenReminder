@@ -1,37 +1,39 @@
 <div align="center">
   <img src="src/ScreenReminder.Windows/Assets/ScreenReminder.png" width="96" alt="ScreenReminder" />
-  <h1>ScreenReminder 屏幕提醒</h1>
-  <p>一个中文 Windows 桌面程序：用可配置的工作 / 休息周期，减少连续用屏时间。</p>
-  <p><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
+  <h1>ScreenReminder</h1>
+  <p>A Windows desktop app that reduces continuous screen time with configurable work / rest cycles.</p>
+  <p><a href="README.zh-CN.md">简体中文</a> · <strong>English</strong></p>
 </div>
 
-## 功能
+## Features
 
-- **工作 / 休息周期**：默认工作 25 分钟、休息 3 分钟，时长按分钟设置。
-- **置顶悬浮倒计时**：秒级显示、可拖动、透明度 20%–100% 可调；所在显示器与位置会被记住。
-- **托盘与悬浮窗菜单**：开始 / 暂停、重置工作时间、立即休息、延迟下一次休息（15 分钟、30 分钟、1 小时、2 小时、4 小时、自定义 1–10080 分钟）、设置、退出。
-- **全屏休息界面**：覆盖所有显示器，桌面虚化加遮罩，中央显示倒计时。
-- **提前解锁**：每日次数上限（默认 3 次），需二次确认；按当地日期重置，跨重启保存。
-- **休息结束由人工确认**：倒计时归零后界面保持锁定并显示 `00:00`，按钮变为“进入工作模式”，点击后立即开始新的工作周期，**不消耗**解锁次数。
-- **可选自动进入工作**：“休息结束后自动进入工作模式”默认关闭；开启后归零即自动进入工作。
-- **动态计时**：需先开启上一项。自动进入工作后不会立刻扣减时间，而是等待第一次键盘 / 鼠标活动才开始倒计时。
-- **两种锁定模式**：标准（默认）与增强（看门狗 + 置顶监控，主程序异常退出后自动恢复休息）。
-- **开机自启**：写入当前用户的 `HKCU\...\Run`，无需管理员权限。
-- **状态持久化**：睡眠、重启后按原状态恢复；休息按 UTC 绝对截止时间推进，不会重新获得完整休息时间。
+- **Work / rest cycles**: 25 minutes of work and 3 minutes of rest by default; both durations are set in whole minutes.
+- **Always-on-top floating countdown**: second-level display, draggable, opacity adjustable from 20% to 100%; the monitor and position are remembered.
+- **Tray and floating-window menus**: start / pause, reset work time, rest now, delay the next rest (15 min, 30 min, 1 h, 2 h, 4 h, or a custom 1–10080 minutes), settings, exit.
+- **Full-screen rest screen**: covers every monitor with a blurred, dimmed desktop and a central countdown.
+- **Early unlock**: limited per day (3 by default), requires confirmation; the quota resets on the local date and survives restarts.
+- **Rest ends with a manual confirmation**: when the countdown reaches zero the screen stays locked showing `00:00` and the button becomes "进入工作模式" (Enter work mode). Clicking it starts a new work cycle immediately and **does not** consume an unlock.
+- **Optional automatic return to work**: "休息结束后自动进入工作模式" (auto-enter work after rest) is off by default; when enabled, reaching zero enters work automatically.
+- **Dynamic timing**: requires the option above. After entering work automatically, time is not deducted until the first keyboard / mouse activity.
+- **Two lock modes**: Standard (default) and Enhanced (watchdog plus topmost monitoring that restores rest if the main process exits abnormally).
+- **Interface language**: on first run a language chooser appears showing Simplified Chinese and English at the same time, each labelled in its own language; afterwards it can be switched at the top right of the settings window, and the UI, tray and floating window switch as soon as you save. Simplified Chinese is the default.
+- **About dialog**: both the tray menu and the floating-window menu have an "About" entry showing the version, author, contact and license.
+- **Launch at startup**: writes to the current user's `HKCU\...\Run`; no administrator rights required.
+- **State persistence**: state is restored after sleep or restart; rest follows an absolute UTC deadline, so it never grants a fresh full rest period.
 
-## 隐私
+## Privacy
 
-- 不联网、不需要账号，不收集或上传任何数据。
-- 休息界面的桌面虚化截图只保存在内存中，休息结束立即释放，不写磁盘。
-- 动态计时只读取“距离上次键鼠输入过去了多久”，不记录任何按键内容。
+- No network access, no account, no data collection or upload.
+- Desktop screenshots used for the blur are kept in memory only and released as soon as rest ends; nothing is written to disk.
+- Dynamic timing reads only "how long ago the last keyboard / mouse input happened"; no keystroke content is recorded.
 
-## 系统要求
+## Requirements
 
-- Windows 10 19045 x64 或更高（已在 Windows 10 19045 x64 上验证）。
-- 运行发布版 EXE 无需安装 .NET。
-- 从源码构建需要 .NET 10 SDK（10.0.405 或更高）。
+- Windows 10 19045 x64 or later (verified on Windows 10 19045 x64).
+- The published EXE needs no .NET installation.
+- Building from source requires the .NET 10 SDK (10.0.405 or later).
 
-## 构建、测试与发布
+## Build, test and publish
 
 ```bash
 git clone https://github.com/Howard-66/ScreenReminder.git
@@ -42,86 +44,97 @@ dotnet test  ScreenReminder.slnx
 dotnet publish src/ScreenReminder.Windows/ScreenReminder.Windows.csproj -p:PublishProfile=win-x64
 ```
 
-发布产物为自包含单文件 `artifacts/win-x64/ScreenReminder.exe`（win-x64，目标机器无需 .NET Runtime）。
+The publish output is a self-contained single file at `artifacts/win-x64/ScreenReminder.exe` (win-x64, no .NET Runtime needed on the target machine).
 
-## 使用
+## Usage
 
-1. 首次启动会打开设置窗口并保持暂停；确认设置后点击“开始”。
-2. 工作期间悬浮窗显示剩余时间，可拖动，右键打开菜单。
-3. 工作到期后，所有显示器进入休息界面。
-4. 休息未结束：点击“提前解锁”会二次确认并消耗 1 次机会；额度为 0 时按钮不可用。
-5. 休息倒计时归零：界面保持锁定，按钮变为“进入工作模式”，点击后立即开始工作计时。
-6. 若开启“休息结束后自动进入工作模式”，归零后自动进入工作；同时开启动态计时则等待首次键鼠活动。
+1. On first run you choose the interface language, then the settings window opens and the timer stays paused; review the settings and click "开始" (Start).
+2. While working, the floating window shows the remaining time; drag it to move it, right-click for the menu.
+3. When work time runs out, every monitor switches to the rest screen.
+4. Before rest ends: "提前解锁" (Early unlock) asks for confirmation and consumes one unlock; the button is disabled when the quota is zero.
+5. When the countdown reaches zero: the screen stays locked and the button becomes "进入工作模式"; clicking it starts work timing immediately.
+6. With "休息结束后自动进入工作模式" enabled, reaching zero enters work automatically; with dynamic timing also enabled, it waits for the first keyboard / mouse activity.
 
-### 默认设置
+The button labels above are the Simplified Chinese defaults; switch the interface language to English in the settings window to see them in English.
 
-| 项目 | 默认值 |
+### Default settings
+
+| Setting | Default |
 | --- | --- |
-| 工作时长 | 25 分钟 |
-| 休息时长 | 3 分钟 |
-| 每日提前解锁次数 | 3 |
-| 休息锁定模式 | 标准 |
-| 休息结束后自动进入工作模式 | 关闭 |
-| 启用动态计时 | 关闭（需先开启上一项才可勾选） |
-| 悬浮窗透明度 | 78% |
-| 登录 Windows 后自动启动 | 关闭 |
+| Work duration | 25 minutes |
+| Rest duration | 3 minutes |
+| Daily early unlocks | 3 |
+| Rest lock mode | Standard |
+| Auto-enter work after rest | Off |
+| Dynamic timing | Off (can only be checked after the option above is enabled) |
+| Floating window opacity | 78% |
+| Interface language | Simplified Chinese |
+| Launch at Windows startup | Off |
 
-### 设置生效规则
+### When settings take effect
 
-- 工作 / 休息时长从下一个周期生效，不修改当前周期。
-- 锁定模式影响下一场休息，当前休息不中途升级或降级。
-- 每日解锁额度立即生效，剩余次数为 `max(0, 新额度 − 今日已用)`。
-- 悬浮窗透明度与开机自启保存后立即生效。
+- Work / rest durations apply from the next cycle; the current cycle is not modified.
+- The lock mode applies to the next rest; the current rest is never upgraded or downgraded mid-way.
+- The daily unlock quota applies immediately; remaining unlocks are `max(0, new limit − used today)`.
+- Floating window opacity and launch-at-startup apply as soon as you save.
+- The interface language applies as soon as you save; the settings window, tray menu and floating window all switch.
 
-## 数据文件
+## Data files
 
 - `%LocalAppData%\ScreenReminder\settings.json`
 - `%LocalAppData%\ScreenReminder\state.json`
 
-两个文件都使用“临时文件 + Flush + 原子替换”写入，并保留最近一次有效备份（`.bak`）。删除它们即可重置为默认状态。
+Both are written with a temporary file, flush and atomic replace, keeping the most recent valid backup (`.bak`). Delete them to reset to defaults.
 
-## 安全边界（重要）
+## Security boundaries (important)
 
-标准与增强模式都是**标准用户下的应用层约束**，不是 Windows 安全边界：
+Standard and Enhanced modes are **standard-user, application-level constraints** — not a Windows security boundary:
 
-- 无法阻止 Ctrl+Alt+Del、安全桌面、注销、关机 / 重启。
-- 无法防止用户同时结束主程序与看门狗，或修改系统时间与状态文件。
-- 置顶与置前受 Windows 限制，只能尽力执行。
+- They cannot block Ctrl+Alt+Del, the secure desktop, logoff, shutdown or restart.
+- They cannot stop a user from killing both the main process and the watchdog, or from editing the system clock and state files.
+- Topmost and foreground enforcement is limited by Windows and is best-effort only.
 
-本项目不修改 `DisableTaskMgr` 等系统策略，不使用驱动、服务、提权或系统级锁机机制。增强模式的目标是减少误关闭与单进程异常退出，不承诺“绝对无法绕过”。
+The project does not change system policies such as `DisableTaskMgr`, and uses no drivers, services, elevation or system-level lock mechanisms. Enhanced mode aims to reduce accidental closes and single-process crashes; it does not promise to be "impossible to bypass".
 
-## 项目结构
+## Project structure
 
 ```text
 ScreenReminder.slnx
 src/
-  ScreenReminder.Core/          # 纯状态机与计时逻辑（net10.0，无 UI / 文件 / Win32 依赖）
-  ScreenReminder.Windows/       # WPF 界面、托盘、锁定、持久化、平台适配（net10.0-windows）
-    Locking/                    # 多屏锁定窗口、键盘钩子、桌面虚化、看门狗
-    Persistence/                # 设置与状态的原子 JSON 存储
-    Platform/                   # 显示器、单实例、开机自启、Win32 声明
-    Timing/                     # 系统时钟、键鼠活动探测、电源事件
-    UI/                         # 悬浮窗、休息窗口、设置窗口、托盘图标
+  ScreenReminder.Core/          # Pure state machine and timing logic (net10.0; no UI, file or Win32 dependencies)
+  ScreenReminder.Windows/       # WPF UI, tray, locking, persistence, platform adapters (net10.0-windows)
+    Locking/                    # Multi-monitor lock windows, keyboard hook, desktop blur, watchdog
+    Localization/               # Chinese and English strings plus the runtime resource dictionary
+    Persistence/                # Atomic JSON storage for settings and state
+    Platform/                   # Displays, single instance, startup registration, Win32 declarations
+    Timing/                     # System clock, input-activity probe, power events
+    UI/                         # Floating window, rest window, settings window, tray icon
 tests/
-  ScreenReminder.Core.Tests/    # xunit 单元测试
+  ScreenReminder.Core.Tests/    # xunit unit tests
 ```
 
-核心状态机 `ReminderEngine` 不直接访问窗口、文件、注册表或系统 API，时钟可替换，因此全部计时语义都能用单元测试覆盖。
+The core state machine `ReminderEngine` never touches windows, files, the registry or system APIs directly, and its clock is injectable, so every timing rule is covered by unit tests.
 
-## 测试
+## Tests
 
-`dotnet test ScreenReminder.slnx` 运行 39 个单元测试，覆盖：
+`dotnet test ScreenReminder.slnx` runs 40 unit tests covering:
 
-- 工作计时、开始 / 暂停 / 重置、延迟累加与非法值。
-- 动态计时等待首次活动、活动探测失败。
-- 休息进入、提前解锁扣次、额度为 0、跨日重置、休息归零后的人工进入。
-- 重启与睡眠恢复、休息 UTC 截止时间、设置生效规则。
+- Work timing, start / pause / reset, delay accumulation and invalid values.
+- Dynamic timing waiting for first activity, and activity-detection failure.
+- Entering rest, early-unlock quota consumption, zero quota, daily reset, manual entry after rest expires.
+- Restart and sleep recovery, the UTC rest deadline, when settings take effect, and the interface-language setting.
 
-## 已知限制
+## Known limitations
 
-- 仅支持 Windows x64。
-- 端到端验证在单显示器 Windows 10 19045 x64 环境完成；多显示器、混合 DPI 与 4K 场景按设计实现，尚未做完整实测。
+- Windows x64 only.
+- End-to-end verification was done on a single-monitor Windows 10 19045 x64 machine; multi-monitor, mixed-DPI and 4K setups are implemented as designed but not fully tested.
 
-## 许可证
+## Author and contact
 
-本项目暂未附带开源许可证。
+- Author: Howard Lau
+- Email: xxxxmouse@gmail.com
+- GitHub: https://github.com/Howard-66/ScreenReminder
+
+## License
+
+Released under the [MIT License](LICENSE). Copyright (c) 2026 Howard Lau.
