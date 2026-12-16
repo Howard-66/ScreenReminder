@@ -11,7 +11,7 @@
     <AssemblyName>ScreenReminder</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <StartupObject>ScreenReminder.Windows.Program</StartupObject>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Description>屏幕使用与强制休息提醒</Description>
     <ApplicationIcon>Assets\ScreenReminder.ico</ApplicationIcon>
   </PropertyGroup>

@@ -15,6 +15,7 @@ public sealed class PowerEventAdapter : IDisposable
     public event EventHandler? Suspended;
     public event EventHandler? Resumed;
     public event EventHandler? DisplaysChanged;
+    public event EventHandler? SessionLocked;
     public event EventHandler? SessionUnlocked;
     public event EventHandler? SessionEnding;
 
@@ -27,6 +28,8 @@ public sealed class PowerEventAdapter : IDisposable
     private void OnDisplaySettingsChanged(object? sender, EventArgs e) => DisplaysChanged?.Invoke(this, EventArgs.Empty);
     private void OnSessionSwitch(object sender, SessionSwitchEventArgs e)
     {
+        if (e.Reason == SessionSwitchReason.SessionLock)
+            SessionLocked?.Invoke(this, EventArgs.Empty);
         if (e.Reason == SessionSwitchReason.SessionUnlock)
             SessionUnlocked?.Invoke(this, EventArgs.Empty);
     }

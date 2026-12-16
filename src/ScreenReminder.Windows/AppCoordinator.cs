@@ -28,6 +28,7 @@ public sealed class AppCoordinator : IDisposable
     private SettingsWindow? _settingsWindow;
     private DateTimeOffset _lastCheckpoint;
     private string? _floatingDevice;
+    private string? _floatingBounds;
     private int _floatingX;
     private int _floatingY;
     private bool _exiting;
@@ -45,6 +46,7 @@ public sealed class AppCoordinator : IDisposable
         _floating.Opacity = _settings.FloatingWindowOpacity;
         var state = _stateStore.Load();
         _floatingDevice = state.OverlayMonitorDeviceName;
+        _floatingBounds = state.OverlayMonitorBounds;
         _floatingX = state.OverlayOffsetX;
         _floatingY = state.OverlayOffsetY;
         _engine = new ReminderEngine(_settings, _clock, state);
@@ -88,9 +90,16 @@ public sealed class AppCoordinator : IDisposable
             if (_engine.Phase == ReminderPhase.Resting) _lock.Rebuild();
             else RestoreFloatingPosition();
         });
+        _powerEvents.SessionLocked += (_, _) => DispatcherInvoke(() =>
+        {
+            _engine.OnSessionLock();
+            SaveStateSafely();
+        });
         _powerEvents.SessionUnlocked += (_, _) => DispatcherInvoke(() =>
         {
+            _engine.OnSessionUnlock();
             if (_engine.Phase == ReminderPhase.Resting) _lock.Rebuild();
+            UpdateDisplay();
         });
         _powerEvents.SessionEnding += (_, _) => DispatcherInvoke(() =>
         {
@@ -323,23 +332,30 @@ public sealed class AppCoordinator : IDisposable
         var display = displays.FirstOrDefault(d => centerX >= d.Bounds.Left && centerX < d.Bounds.Right && centerY >= d.Bounds.Top && centerY < d.Bounds.Bottom)
             ?? displays.FirstOrDefault(d => d.IsPrimary) ?? displays[0];
         _floatingDevice = display.DeviceName;
+        _floatingBounds = FormatBounds(display.Bounds);
         _floatingX = bounds.Left - display.Bounds.Left;
         _floatingY = bounds.Top - display.Bounds.Top;
     }
+
+    private static string FormatBounds(NativeMethods.RECT bounds) =>
+        $"{bounds.Left},{bounds.Top},{bounds.Right},{bounds.Bottom}";
 
     private void RestoreFloatingPosition()
     {
         if (!_floating.IsVisible) return;
         var displays = DisplayManager.GetDisplays();
         if (displays.Count == 0) return;
-        var display = displays.FirstOrDefault(d => string.Equals(d.DeviceName, _floatingDevice, StringComparison.OrdinalIgnoreCase))
-            ?? displays.FirstOrDefault(d => d.IsPrimary) ?? displays[0];
+        var remembered = displays.FirstOrDefault(d => string.Equals(d.DeviceName, _floatingDevice, StringComparison.OrdinalIgnoreCase));
+        // Windows reassigns \\.\DISPLAYn when the display topology changes, so a remembered name can now point at another monitor.
+        bool trusted = remembered is not null &&
+                       (_floatingBounds is null || string.Equals(FormatBounds(remembered.Bounds), _floatingBounds, StringComparison.Ordinal));
+        var display = trusted ? remembered! : displays.FirstOrDefault(d => d.IsPrimary) ?? displays[0];
         _floating.Width = 168;
         _floating.Height = 71;
         int width = (int)Math.Round(_floating.Width * display.ScaleX);
         int height = (int)Math.Round(_floating.Height * display.ScaleY);
-        int x = _floatingDevice is null ? display.WorkArea.Right - width - 20 : display.Bounds.Left + _floatingX;
-        int y = _floatingDevice is null ? display.WorkArea.Top + 20 : display.Bounds.Top + _floatingY;
+        int x = trusted ? display.Bounds.Left + _floatingX : display.WorkArea.Right - width - 20;
+        int y = trusted ? display.Bounds.Top + _floatingY : display.WorkArea.Top + 20;
         x = Math.Clamp(x, display.WorkArea.Left, Math.Max(display.WorkArea.Left, display.WorkArea.Right - width));
         y = Math.Clamp(y, display.WorkArea.Top, Math.Max(display.WorkArea.Top, display.WorkArea.Bottom - height));
         DisplayManager.SetPixelBounds(_floating, new NativeMethods.RECT { Left = x, Top = y, Right = x + width, Bottom = y + height });
@@ -351,6 +367,7 @@ public sealed class AppCoordinator : IDisposable
         CaptureFloatingPosition();
         var state = _engine.ExportState();
         state.OverlayMonitorDeviceName = _floatingDevice;
+        state.OverlayMonitorBounds = _floatingBounds;
         state.OverlayOffsetX = _floatingX;
         state.OverlayOffsetY = _floatingY;
         _stateStore.Save(state);

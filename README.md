@@ -8,7 +8,7 @@
 ## Features
 
 - **Work / rest cycles**: 25 minutes of work and 3 minutes of rest by default; both durations are set in whole minutes.
-- **Always-on-top floating countdown**: second-level display, draggable, opacity adjustable from 20% to 100%; the monitor and position are remembered.
+- **Always-on-top floating countdown**: second-level display, draggable, opacity adjustable from 20% to 100%; the monitor and position are remembered, and fall back to the primary monitor when the display layout changes.
 - **Tray and floating-window menus**: start / pause, reset work time, rest now, delay the next rest (15 min, 30 min, 1 h, 2 h, 4 h, or a custom 1–10080 minutes), settings, exit.
 - **Full-screen rest screen**: covers every monitor with a blurred, dimmed desktop and a central countdown.
 - **Early unlock**: limited per day (3 by default), requires confirmation; the quota resets on the local date and survives restarts.
@@ -20,6 +20,7 @@
 - **About dialog**: both the tray menu and the floating-window menu have an "About" entry showing the version, author, contact and license.
 - **Launch at startup**: writes to the current user's `HKCU\...\Run`; no administrator rights required.
 - **State persistence**: state is restored after sleep or restart; rest follows an absolute UTC deadline, so it never grants a fresh full rest period.
+- **Screen lock**: locking the session pauses work timing and resumes it on unlock; rest is never paused by a lock and cannot be ended or bypassed by locking.
 
 ## Privacy
 
@@ -117,12 +118,13 @@ The core state machine `ReminderEngine` never touches windows, files, the regist
 
 ## Tests
 
-`dotnet test ScreenReminder.slnx` runs 40 unit tests covering:
+`dotnet test ScreenReminder.slnx` runs 47 unit tests covering:
 
 - Work timing, start / pause / reset, delay accumulation and invalid values.
 - Dynamic timing waiting for first activity, and activity-detection failure.
 - Entering rest, early-unlock quota consumption, zero quota, daily reset, manual entry after rest expires.
 - Restart and sleep recovery, the UTC rest deadline, when settings take effect, and the interface-language setting.
+- Session lock pausing work timing, rest unaffected by a lock, and waking while still locked.
 
 ## Known limitations
 

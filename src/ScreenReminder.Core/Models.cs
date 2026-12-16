@@ -132,6 +132,8 @@ public sealed class PersistentState
 
     public int OverlayOffsetY { get; set; }
 
+    public string? OverlayMonitorBounds { get; set; }
+
     public DateTimeOffset? LastCheckpointUtc { get; set; }
 
     public PersistentState DeepCopy() => new()
@@ -148,6 +150,7 @@ public sealed class PersistentState
         OverlayMonitorDeviceName = OverlayMonitorDeviceName,
         OverlayOffsetX = OverlayOffsetX,
         OverlayOffsetY = OverlayOffsetY,
+        OverlayMonitorBounds = OverlayMonitorBounds,
         LastCheckpointUtc = LastCheckpointUtc
     };
 }

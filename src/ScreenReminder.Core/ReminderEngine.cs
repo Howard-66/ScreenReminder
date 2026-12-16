@@ -6,7 +6,9 @@ public enum StateChangeKind
     Activity,
     Manual,
     Suspend,
-    Resume
+    Resume,
+    SessionLock,
+    SessionUnlock
 }
 
 public sealed class ReminderEngine
@@ -29,6 +31,9 @@ public sealed class ReminderEngine
     private bool _isWaitingForActivity;
     private bool _activityDetectionFailed;
     private bool _isSuspended;
+    private bool _isSessionLocked;
+
+    private bool IsWorkFrozen => _isSuspended || _isSessionLocked;
 
     public ReminderEngine(
         ReminderSettings settings,
@@ -119,7 +124,7 @@ public sealed class ReminderEngine
 
     public void Start()
     {
-        if (_phase != ReminderPhase.WorkPaused || _isSuspended) return;
+        if (_phase != ReminderPhase.WorkPaused || IsWorkFrozen) return;
 
         _phase = ReminderPhase.WorkRunning;
         _isWaitingForActivity = false;
@@ -131,7 +136,7 @@ public sealed class ReminderEngine
 
     public void Pause()
     {
-        if (_phase != ReminderPhase.WorkRunning || _isSuspended) return;
+        if (_phase != ReminderPhase.WorkRunning || IsWorkFrozen) return;
 
         NotificationKind = StateChangeKind.Manual;
         AdvanceWorkCore(_clock.Monotonic);
@@ -149,7 +154,7 @@ public sealed class ReminderEngine
         if (_phase == ReminderPhase.Resting) return false;
 
         NotificationKind = StateChangeKind.Manual;
-        if (_phase == ReminderPhase.WorkRunning && !_isSuspended)
+        if (_phase == ReminderPhase.WorkRunning && !IsWorkFrozen)
             AdvanceWorkCore(_clock.Monotonic);
         if (_phase == ReminderPhase.Resting) return false;
 
@@ -164,7 +169,7 @@ public sealed class ReminderEngine
         if (delay.Ticks > long.MaxValue - _workRemainingTicks) return false;
 
         NotificationKind = StateChangeKind.Manual;
-        if (_phase == ReminderPhase.WorkRunning && !_isSuspended)
+        if (_phase == ReminderPhase.WorkRunning && !IsWorkFrozen)
             AdvanceWorkCore(_clock.Monotonic);
         if (_phase == ReminderPhase.Resting) return false;
         if (delay.Ticks > long.MaxValue - _workRemainingTicks) return false;
@@ -179,7 +184,7 @@ public sealed class ReminderEngine
         if (_phase == ReminderPhase.Resting) return false;
 
         NotificationKind = StateChangeKind.Manual;
-        if (_phase == ReminderPhase.WorkRunning && !_isSuspended)
+        if (_phase == ReminderPhase.WorkRunning && !IsWorkFrozen)
             AdvanceWorkCore(_clock.Monotonic);
         if (_phase == ReminderPhase.Resting) return false;
 
@@ -230,7 +235,7 @@ public sealed class ReminderEngine
             return;
         }
 
-        if (_phase == ReminderPhase.WorkRunning)
+        if (_phase == ReminderPhase.WorkRunning && !_isSessionLocked)
         {
             if (_isWaitingForActivity)
                 TryStartDynamicCountdown(_clock.Monotonic, activitySnapshot);
@@ -251,7 +256,7 @@ public sealed class ReminderEngine
         RefreshUnlockDate();
         var now = _clock.Monotonic;
         bool dynamicTimingChanged = _settings.DynamicTimingEnabled != updatedCopy.DynamicTimingEnabled;
-        if (_phase == ReminderPhase.WorkRunning && !_isSuspended)
+        if (_phase == ReminderPhase.WorkRunning && !IsWorkFrozen)
             AdvanceWorkCore(now);
 
         _settings = updatedCopy;
@@ -263,7 +268,7 @@ public sealed class ReminderEngine
             _isWaitingForActivity = _phase == ReminderPhase.WorkRunning && updatedCopy.DynamicTimingEnabled;
             _waitingForActivitySince = now;
             _lastWorkCheckpoint = _phase == ReminderPhase.WorkRunning &&
-                                  !_isSuspended &&
+                                  !IsWorkFrozen &&
                                   !_isWaitingForActivity
                 ? now
                 : null;
@@ -299,9 +304,32 @@ public sealed class ReminderEngine
 
         if (_isWaitingForActivity)
             _waitingForActivitySince = _clock.Monotonic;
-        _lastWorkCheckpoint = _phase == ReminderPhase.WorkRunning && !_isWaitingForActivity
+        _lastWorkCheckpoint = _phase == ReminderPhase.WorkRunning && !_isWaitingForActivity && !_isSessionLocked
             ? _clock.Monotonic
             : null;
+        RaiseStateChanged();
+    }
+
+    public void OnSessionLock()
+    {
+        if (_isSessionLocked) return;
+
+        NotificationKind = StateChangeKind.SessionLock;
+        if (_phase == ReminderPhase.WorkRunning)
+            AdvanceWorkCore(_clock.Monotonic);
+        _isSessionLocked = true;
+        _lastWorkCheckpoint = null;
+        RaiseStateChanged();
+    }
+
+    public void OnSessionUnlock()
+    {
+        if (!_isSessionLocked) return;
+
+        NotificationKind = StateChangeKind.SessionUnlock;
+        _isSessionLocked = false;
+        if (_phase == ReminderPhase.WorkRunning && !_isSuspended && !_isWaitingForActivity)
+            _lastWorkCheckpoint = _clock.Monotonic;
         RaiseStateChanged();
     }
 
@@ -324,7 +352,7 @@ public sealed class ReminderEngine
 
     private void AdvanceWorkCore(TimeSpan now)
     {
-        if (_phase != ReminderPhase.WorkRunning || _isSuspended || _isWaitingForActivity) return;
+        if (_phase != ReminderPhase.WorkRunning || IsWorkFrozen || _isWaitingForActivity) return;
         if (_lastWorkCheckpoint is not { } start)
         {
             _lastWorkCheckpoint = now;
@@ -392,7 +420,7 @@ public sealed class ReminderEngine
         _activityDetectionFailed = false;
         _lastWorkCheckpoint = _phase == ReminderPhase.WorkRunning &&
                               !_isWaitingForActivity &&
-                              !_isSuspended
+                              !IsWorkFrozen
             ? _clock.Monotonic
             : null;
         PhaseChanged?.Invoke(this, new ReminderPhaseChangedEventArgs(previous, _phase, restSessionId, _activeRestLockMode));
