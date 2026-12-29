@@ -15,6 +15,7 @@ internal static class NativeMethods
     internal const int LLKHF_ALTDOWN = 0x20;
     internal const int GWL_EXSTYLE = -20;
     internal const int WS_EX_NOACTIVATE = 0x08000000;
+    internal const int WS_EX_TRANSPARENT = 0x00000020;
     internal const int WS_EX_TOOLWINDOW = 0x00000080;
     internal static readonly IntPtr HWND_TOPMOST = new(-1);
     internal const uint SWP_NOMOVE = 0x0002;

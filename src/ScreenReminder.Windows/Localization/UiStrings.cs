@@ -34,6 +34,8 @@ public static class UiStrings
         ["Floating.WorkMode"] = ("工作模式", "Work mode"),
         ["Floating.Tooltip"] = ("拖动移动，右键打开菜单", "Drag to move, right-click for the menu"),
 
+        ["Reminder.WorkEndingSoon"] = ("工作模式将在 1 分钟后结束", "Work mode ends in 1 minute"),
+
         ["Status.Running"] = ("计时中", "Counting down"),
         ["Status.Paused"] = ("已暂停", "Paused"),
         ["Status.WaitingForActivity"] = ("等待键鼠活动", "Waiting for input"),

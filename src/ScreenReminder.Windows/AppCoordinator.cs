@@ -26,6 +26,7 @@ public sealed class AppCoordinator : IDisposable
     private ReminderSettings _settings;
     private ReminderPhase _observedPhase;
     private SettingsWindow? _settingsWindow;
+    private WorkEndingReminderWindow? _reminderWindow;
     private DateTimeOffset _lastCheckpoint;
     private string? _floatingDevice;
     private string? _floatingBounds;
@@ -49,7 +50,9 @@ public sealed class AppCoordinator : IDisposable
         _floatingBounds = state.OverlayMonitorBounds;
         _floatingX = state.OverlayOffsetX;
         _floatingY = state.OverlayOffsetY;
-        _engine = new ReminderEngine(_settings, _clock, state);
+        _engine = CreateEngine(state);
+        if (SystemRestartPolicy.IsSystemRestart(state.LastBootUtc, SystemBootClock.CurrentBootUtc))
+            _engine.RestartWorkCycle();
         _observedPhase = _engine.Phase;
         _lastCheckpoint = _clock.UtcNow;
 
@@ -107,6 +110,32 @@ public sealed class AppCoordinator : IDisposable
             SaveStateSafely();
             _lock.Exit();
         });
+    }
+
+    private ReminderEngine CreateEngine(PersistentState? state)
+    {
+        var engine = new ReminderEngine(_settings, _clock, state);
+        engine.WorkEndingSoon += (_, _) => ShowWorkEndingReminder();
+        return engine;
+    }
+
+    private void ShowWorkEndingReminder()
+    {
+        if (_reminderWindow is not null) return;
+
+        var window = new WorkEndingReminderWindow();
+        _reminderWindow = window;
+        window.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_reminderWindow, window)) _reminderWindow = null;
+        };
+        window.ShowCentered();
+    }
+
+    private void CloseWorkEndingReminder()
+    {
+        _reminderWindow?.Close();
+        _reminderWindow = null;
     }
 
     public void Start(bool showSettings)
@@ -180,6 +209,7 @@ public sealed class AppCoordinator : IDisposable
     {
         var sessionId = _engine.RestSessionId ?? throw new InvalidOperationException(UiStrings.Get("Message.MissingRestSession"));
         _settingsWindow?.Close();
+        CloseWorkEndingReminder();
         _floating.Hide();
         _lock.Update(FormatTime(_engine.RestRemaining), RemainingUnlocks(), _engine.IsRestComplete);
         _lock.Enter(_engine.ActiveRestLockMode, sessionId.ToString());
@@ -218,7 +248,7 @@ public sealed class AppCoordinator : IDisposable
         }
         catch (Exception ex)
         {
-            _engine = new ReminderEngine(_settings, _clock, before);
+            _engine = CreateEngine(before);
             MessageBox.Show(owner, UiStrings.Format("Message.SaveFailedKeepRest", ex.Message),
                 UiStrings.Get("Message.CannotLeaveRestTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
@@ -370,6 +400,7 @@ public sealed class AppCoordinator : IDisposable
         state.OverlayMonitorBounds = _floatingBounds;
         state.OverlayOffsetX = _floatingX;
         state.OverlayOffsetY = _floatingY;
+        state.LastBootUtc = SystemBootClock.CurrentBootUtc;
         _stateStore.Save(state);
         _lastCheckpoint = _clock.UtcNow;
     }
@@ -399,6 +430,7 @@ public sealed class AppCoordinator : IDisposable
         _timer.Stop();
         SaveStateSafely();
         _settingsWindow?.Close();
+        CloseWorkEndingReminder();
         _floating.ForceClose();
         _tray.Dispose();
         _powerEvents.Dispose();

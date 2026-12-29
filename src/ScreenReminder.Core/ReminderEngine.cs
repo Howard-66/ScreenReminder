@@ -13,6 +13,8 @@ public enum StateChangeKind
 
 public sealed class ReminderEngine
 {
+    public static readonly TimeSpan WorkEndingReminderLeadTime = TimeSpan.FromMinutes(1);
+
     private readonly IClock _clock;
     private ReminderSettings _settings;
     private ReminderPhase _phase;
@@ -32,6 +34,7 @@ public sealed class ReminderEngine
     private bool _activityDetectionFailed;
     private bool _isSuspended;
     private bool _isSessionLocked;
+    private bool _workEndingReminderRaised;
 
     private bool IsWorkFrozen => _isSuspended || _isSessionLocked;
 
@@ -86,6 +89,8 @@ public sealed class ReminderEngine
     public event EventHandler? StateChanged;
 
     public event EventHandler<ReminderPhaseChangedEventArgs>? PhaseChanged;
+
+    public event EventHandler? WorkEndingSoon;
 
     public ReminderPhase Phase => _phase;
 
@@ -175,6 +180,8 @@ public sealed class ReminderEngine
         if (delay.Ticks > long.MaxValue - _workRemainingTicks) return false;
 
         _workRemainingTicks += delay.Ticks;
+        if (_workRemainingTicks > WorkEndingReminderLeadTime.Ticks)
+            _workEndingReminderRaised = false;
         RaiseStateChanged();
         return true;
     }
@@ -189,6 +196,22 @@ public sealed class ReminderEngine
         if (_phase == ReminderPhase.Resting) return false;
 
         _workRemainingTicks = _settings.WorkDurationTicks;
+        _workEndingReminderRaised = false;
+        RaiseStateChanged();
+        return true;
+    }
+
+    public bool RestartWorkCycle()
+    {
+        if (_phase == ReminderPhase.Resting) return false;
+
+        NotificationKind = StateChangeKind.Operation;
+        _phase = ReminderPhase.WorkRunning;
+        _workRemainingTicks = _settings.WorkDurationTicks;
+        _workEndingReminderRaised = false;
+        _isWaitingForActivity = false;
+        _activityDetectionFailed = false;
+        _lastWorkCheckpoint = _clock.Monotonic;
         RaiseStateChanged();
         return true;
     }
@@ -370,6 +393,14 @@ public sealed class ReminderEngine
         }
 
         _workRemainingTicks -= elapsed.Ticks;
+
+        if (!_workEndingReminderRaised &&
+            _workRemainingTicks > 0 &&
+            _workRemainingTicks <= WorkEndingReminderLeadTime.Ticks)
+        {
+            _workEndingReminderRaised = true;
+            WorkEndingSoon?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     private void TryStartDynamicCountdown(TimeSpan now, ActivitySnapshot activitySnapshot)
@@ -395,6 +426,7 @@ public sealed class ReminderEngine
         _resumeWorkAfterRest = previous == ReminderPhase.WorkRunning;
         _phase = ReminderPhase.Resting;
         _workRemainingTicks = 0;
+        _workEndingReminderRaised = false;
         _restEndsAtUtc = _clock.UtcNow + _settings.RestDuration;
         _activeRestLockMode = _settings.RestLockMode;
         _restSessionId = Guid.NewGuid();
@@ -410,6 +442,7 @@ public sealed class ReminderEngine
         var restSessionId = _restSessionId;
         _phase = forceWorkRunning || _resumeWorkAfterRest ? ReminderPhase.WorkRunning : ReminderPhase.WorkPaused;
         _workRemainingTicks = _settings.WorkDurationTicks;
+        _workEndingReminderRaised = false;
         _restEndsAtUtc = null;
         _restSessionId = null;
         _isWaitingForActivity = _phase == ReminderPhase.WorkRunning &&
